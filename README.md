@@ -55,7 +55,7 @@ Mechanically verified in CI via [`scripts/audit_safety_invariants.py`](scripts/a
 
 **Throughput:** ~120M ticks/sec (~8 ns/tick) on Apple Silicon (ARM64); ~55M ticks/sec on a cloud x86 VM. Measured over 500k in-memory ticks.
 
-**Reference strategy** (fast/slow EMA crossover, 1x leverage) on the bundled synthetic dataset (`scripts/generate_tick_dataset.py`, seed 42):
+**Reference strategy** (fast/slow EMA crossover, 1x leverage) on a generated synthetic dataset (`scripts/generate_tick_dataset.py`, seed 42):
 
 | Fees | Return | Max drawdown | Profit factor | Trades |
 | :--- | ---: | ---: | ---: | ---: |
@@ -67,13 +67,18 @@ The strategy exists to exercise the pipeline end to end: signal, sizing, fills a
 ## Build & Test
 
 ```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 make clean
-make test        # unit tests + static analysis
-make all         # optimized build
+make test
+make all
+python3 scripts/generate_tick_dataset.py
 ./bin/alpha_engine data/ticks_500k.bin
 ```
 
-Requires a C++20 compiler (Clang or GCC) and `make`. Python tooling for the optional live feed and scripts: `pip install -r requirements.txt`.
+`make test` runs the unit tests and static analysis, and `make all` builds the optimized binaries. The generator writes `data/ticks_500k.bin`, which the last command replays.
+
+Requires a C++20 compiler (Clang or GCC), `make` and Python 3.11 or newer. The Python packages cover the tests, the data generator and the optional live feed.
 
 ## Repository Layout
 
